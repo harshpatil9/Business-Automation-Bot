@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Process Automation Bot</title>
+  <style>
+    :root {
+      --bg: #E8E8E8;
+      --shadow-light: #FFFFFF;
+      --shadow-dark: #D0D0D0;
+      --accent: #7B68EE;
+      --badge-blue: #C8E0F4;
+      --badge-rose: #F5E0E8;
+      --text: #2D2D35;
+      --muted: #666675;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      border-radius: 18px;
+      background: var(--bg);
+      box-shadow: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 10px var(--shadow-dark), -3px -3px 8px var(--shadow-light);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.93;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+    }
+
+    .btn-secondary:active {
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .queue-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--bg);
+      cursor: pointer;
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .queue-card.selected {
+      border-color: var(--accent);
+    }
+
+    .queue-sender {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-subject {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--badge-blue);
+      color: #2B4C6F;
+    }
+
+    .badge.approval {
+      background: var(--badge-rose);
+      color: #7A324C;
+    }
+
+    .panel {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--bg);
+      box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+    }
+
+    .detail-subject {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .detail-sender {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .inset-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 12px;
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+
+    .sop-bar {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      background: var(--badge-blue);
+      color: #2B4C6F;
+    }
+
+    .sop-bar.warning {
+      background: var(--badge-rose);
+      color: #7A324C;
+    }
+
+    .draft-area {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--shadow-dark);
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(208, 208, 208, 0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .fields-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="title">Business Process Automation Bot</div>
+      <div class="tabs">
+        <button id="tab-queue" class="tab-btn active" type="button">Inbox Queue</button>
+        <button id="tab-sheet" class="tab-btn" type="button">Owner Sheet</button>
+      </div>
+      <button id="run-bot-btn" class="btn-primary" type="button">Run Bot</button>
+    </header>
+
+    <main id="queue-view" class="workspace">
+      <section id="queue-list" class="queue-list"></section>
+      <section id="detail-panel" class="panel">
+        <div class="empty-state">Select an item from the queue to review.</div>
+      </section>
+    </main>
+
+    <main id="sheet-view" class="panel hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Client / Vendor</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Synced At</th>
+          </tr>
+        </thead>
+        <tbody id="sheet-body"></tbody>
+      </table>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let queueItems = [];
+    let selectedId = null;
+
+    const queueListEl = document.getElementById("queue-list");
+    const detailPanelEl = document.getElementById("detail-panel");
+    const sheetBodyEl = document.getElementById("sheet-body");
+    const queueViewEl = document.getElementById("queue-view");
+    const sheetViewEl = document.getElementById("sheet-view");
+    const tabQueueBtn = document.getElementById("tab-queue");
+    const tabSheetBtn = document.getElementById("tab-sheet");
+    const runBotBtn = document.getElementById("run-bot-btn");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatINR(val) {
+      const num = Number(val || 0);
+      return "₹" + num.toLocaleString("en-IN");
+    }
+
+    function badgeClass(status) {
+      return status === "Needs Approval" ? "badge approval" : "badge";
+    }
+
+    function renderQueueList() {
+      if (!queueItems.length) {
+        queueListEl.innerHTML = `<div class="panel empty-state">Queue is clear. Click Run Bot to fetch emails.</div>`;
+        detailPanelEl.innerHTML = `<div class="empty-state">No pending items to review.</div>`;
+        return;
+      }
+
+      if (!queueItems.some((item) => item.id === selectedId)) {
+        selectedId = queueItems[0].id;
+      }
+
+      queueListEl.innerHTML = queueItems
+        .map((item) => {
+          const isSelected = item.id === selectedId ? "selected" : "";
+          return `
+            <article class="queue-card ${isSelected}" data-id="${item.id}">
+              <div class="queue-sender">${escapeHtml(item.sender)}</div>
+              <div class="queue-subject">${escapeHtml(item.subject)}</div>
+              <span class="${badgeClass(item.status)}">${escapeHtml(item.status)}</span>
+            </article>
+          `;
+        })
+        .join("");
+
+      queueListEl.querySelectorAll(".queue-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectedId = Number(card.dataset.id);
+          renderQueueList();
+          renderDetail();
+        });
+      });
+
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const item = queueItems.find((i) => i.id === selectedId);
+      if (!item) {
+        detailPanelEl.innerHTML = `<div class="empty-state">Select an item from the queue to review.</div>`;
+        return;
+      }
+
+      const sopClass = item.status === "Needs Approval" ? "sop-bar warning" : "sop-bar";
+      detailPanelEl.innerHTML = `
+        <h2 class="detail-subject">${escapeHtml(item.subject)}</h2>
+        <div class="detail-sender">From: ${escapeHtml(item.sender)}</div>
+
+        <div class="fields-grid">
+          <div>
+            <label class="field-label" for="field-entity">Client / Vendor</label>
+            <input id="field-entity" class="inset-input" type="text" value="${escapeHtml(item.entity)}" />
+          </div>
+          <div>
+            <label class="field-label" for="field-amount">Amount</label>
+            <input id="field-amount" class="inset-input" type="text" value="${escapeHtml(item.amount_display || formatINR(item.amount))}" />
+          </div>
+          <div>
+            <label class="field-label" for="field-status">Status</label>
+            <input id="field-status" class="inset-input" type="text" value="${escapeHtml(item.status)}" readonly />
+          </div>
+        </div>
+
+        <div class="${sopClass}">${escapeHtml(item.sop_note)}</div>
+
+        <label class="field-label" for="field-draft">Reply Draft</label>
+        <textarea id="field-draft" class="draft-area">${escapeHtml(item.reply_draft)}</textarea>
+
+        <div class="actions">
+          <button id="skip-btn" class="btn-secondary" type="button">Skip</button>
+          <button id="approve-btn" class="btn-primary" type="button">Approve &amp; Sync Sheet</button>
+        </div>
+      `;
+
+      document.getElementById("skip-btn").addEventListener("click", () => handleSkip(item.id));
+      document.getElementById("approve-btn").addEventListener("click", () => handleApprove(item.id));
+    }
+
+    async function loadQueue() {
+      const res = await fetch("/api/queue");
+      const data = await res.json();
+      queueItems = data.items || [];
+      renderQueueList();
+    }
+
+    async function loadSheet() {
+      const res = await fetch("/api/sheet");
+      const data = await res.json();
+      const rows = data.rows || [];
+      if (!rows.length) {
+        sheetBodyEl.innerHTML = `<tr><td colspan="5" class="empty-state">No synced entries yet.</td></tr>`;
+        return;
+      }
+      sheetBodyEl.innerHTML = rows
+        .map((r) => {
+          const dt = r.synced_at ? new Date(r.synced_at).toLocaleString() : "";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.entity)}</strong></td>
+              <td>${escapeHtml(r.category)}</td>
+              <td>${escapeHtml(r.amount_display || formatINR(r.amount))}</td>
+              <td><span class="badge">${escapeHtml(r.status)}</span></td>
+              <td>${escapeHtml(dt)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function handleRunBot() {
+      runBotBtn.disabled = true;
+      runBotBtn.textContent = "Running...";
+      try {
+        const res = await fetch("/api/run-bot", { method: "POST" });
+        const data = await res.json();
+        await loadQueue();
+        showToast(`Bot finished (${data.mode}): ${data.added} added, ${data.skipped_duplicates} duplicates skipped.`);
+      } catch (err) {
+        showToast("Failed to run bot.");
+      } finally {
+        runBotBtn.disabled = false;
+        runBotBtn.textContent = "Run Bot";
+      }
+    }
+
+    async function handleApprove(id) {
+      const entity = document.getElementById("field-entity").value.trim();
+      const rawAmount = document.getElementById("field-amount").value.replace(/[^0-9.-]/g, "");
+      const amount = Number(rawAmount || 0);
+      const reply_draft = document.getElementById("field-draft").value;
+
+      const res = await fetch(`/api/approve/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entity, amount, reply_draft }),
+      });
+
+      if (!res.ok) {
+        showToast("Approval failed.");
+        return;
+      }
+
+      const data = await res.json();
+      await loadQueue();
+      await loadSheet();
+      const suffix = data.gmail_draft_created || data.sheet_appended ? "Synced." : "Saved locally.";
+      showToast(`Approved & synced to Owner Ledger. ${suffix}`);
+    }
+
+    async function handleSkip(id) {
+      const res = await fetch(`/api/skip/${id}`, { method: "POST" });
+      if (!res.ok) {
+        showToast("Skip failed.");
+        return;
+      }
+      await loadQueue();
+      showToast("Item skipped.");
+    }
+
+    tabQueueBtn.addEventListener("click", () => {
+      tabQueueBtn.classList.add("active");
+      tabSheetBtn.classList.remove("active");
+      queueViewEl.classList.remove("hidden");
+      sheetViewEl.classList.add("hidden");
+      loadQueue();
+    });
+
+    tabSheetBtn.addEventListener("click", () => {
+      tabSheetBtn.classList.add("active");
+      tabQueueBtn.classList.remove("active");
+      sheetViewEl.classList.remove("hidden");
+      queueViewEl.classList.add("hidden");
+      loadSheet();
+    });
+
+    runBotBtn.addEventListener("click", handleRunBot);
+
+    loadQueue();
+    loadSheet();
+  </script>
+</body>
+</html>
